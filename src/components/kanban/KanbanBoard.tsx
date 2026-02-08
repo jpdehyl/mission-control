@@ -15,7 +15,7 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Task } from "@/lib/supabase";
-import { KanbanColumn, COLUMNS, ColumnId, getStatusForColumn } from "./KanbanColumn";
+import { KanbanColumn, COLUMNS, ColumnId, getStatusForColumn, sortByPriority } from "./KanbanColumn";
 import { TaskCardOverlay } from "./TaskCard";
 import { TaskDetailModal } from "./TaskDetailModal";
 import { Input } from "@/components/ui/Input";
@@ -69,7 +69,7 @@ export function KanbanBoard({
     });
   }, [tasks, searchQuery, filterPriority]);
 
-  // Group tasks by column
+  // Group tasks by column, sorted by priority within each column
   const tasksByColumn = useMemo(() => {
     const grouped: Record<ColumnId, Task[]> = {
       inbox: [],
@@ -87,6 +87,11 @@ export function KanbanBoard({
         grouped[column.id].push(task);
       }
     });
+
+    // Sort each column by priority (urgent first)
+    for (const key of Object.keys(grouped) as ColumnId[]) {
+      grouped[key] = sortByPriority(grouped[key]);
+    }
 
     return grouped;
   }, [filteredTasks]);
@@ -248,7 +253,7 @@ export function KanbanBoard({
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 flex-1 overflow-x-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1 overflow-x-auto">
           {COLUMNS.map((column) => (
             <KanbanColumn
               key={column.id}

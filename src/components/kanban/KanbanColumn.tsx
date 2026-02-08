@@ -82,7 +82,19 @@ export function KanbanColumn({
   );
 }
 
-// Column configuration
+// Priority sort order (urgent first)
+const PRIORITY_ORDER: Record<Task["priority"], number> = {
+  urgent: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
+
+export function sortByPriority(tasks: Task[]): Task[] {
+  return [...tasks].sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
+}
+
+// Column configuration — 4 columns: Inbox → In Progress → Blocked → Done
 export const COLUMNS: Array<{
   id: ColumnId;
   title: string;
@@ -102,14 +114,7 @@ export const COLUMNS: Array<{
     title: "In Progress",
     emoji: "🔄",
     color: "text-yellow-400",
-    statuses: ["in_progress"],
-  },
-  {
-    id: "review",
-    title: "Review",
-    emoji: "👁️",
-    color: "text-purple-400",
-    statuses: ["review"],
+    statuses: ["in_progress", "review"],
   },
   {
     id: "blocked",

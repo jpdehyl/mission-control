@@ -4,6 +4,22 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Task } from "@/lib/supabase";
 
+function getRelativeTime(dateStr: string): string {
+  const d = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const diffMins = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffMins < 1) return "just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays === 1) return "yesterday";
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return d.toLocaleDateString();
+}
+
 interface TaskCardProps {
   task: Task;
   onClick: (task: Task) => void;
@@ -99,6 +115,9 @@ export function TaskCard({ task, onClick, isDragging }: TaskCardProps) {
                 🚫 Blocked
               </span>
             )}
+            <span className="text-xs text-gray-600 ml-auto" title={new Date(task.updated_at).toLocaleString()}>
+              {getRelativeTime(task.updated_at)}
+            </span>
           </div>
         </div>
         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
