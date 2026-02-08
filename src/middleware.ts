@@ -4,6 +4,8 @@ import type { NextRequest } from "next/server";
 
 // Define public routes that don't require authentication
 const isPublicRoute = createRouteMatcher([
+  "/",                    // Homepage / dashboard
+  "/agents(.*)",          // Agent pages
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/health(.*)",
@@ -11,6 +13,7 @@ const isPublicRoute = createRouteMatcher([
   "/api/tasks(.*)",       // All task endpoints (CRUD)
   "/api/messages(.*)",    // Messages endpoint
   "/api/notify(.*)",      // Notifications endpoint
+  "/api/openclaw(.*)",    // OpenClaw integration endpoints
 ]);
 
 // Check if Clerk is configured
